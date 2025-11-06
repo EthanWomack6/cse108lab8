@@ -1,2 +1,7 @@
 # for mac users
 .DS_Store
+
+# python virtual environment
+venv/
+.venv/
+

@@ -1,0 +1,12 @@
+body{
+    text-align: center;
+    background-color: #f2f2f2;
+}
+
+.login-container{
+    margin: 50px auto;
+    background-color: lightblue;
+    width: 300px;
+    padding: 30px;
+    border-radius: 10px;
+}

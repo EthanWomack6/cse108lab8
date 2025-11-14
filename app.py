@@ -22,7 +22,7 @@ class Class(db.Model):
     capacity = db.Column(db.Integer, nullable=False, default=0)
 
     # one to many between Class and Student
-    students = db.relationship("Student", back_populates="clazz")
+    students = db.relationship("Student", back_populates="clazz", lazy="dynamic")
 
     def to_dict(self):
         d = {

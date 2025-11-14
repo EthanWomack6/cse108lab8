@@ -10,3 +10,20 @@ body{
     padding: 30px;
     border-radius: 10px;
 }
+
+.teacher-container{
+    margin: 50px auto;
+    background-color: lightblue;
+    width: 300px;
+    padding: 30px;
+    border-radius: 10px;
+}
+
+table, th, td{
+    border: 2px solid;
+    border-collapse: collapse;
+}
+
+th, td{
+    padding: 5px;
+}

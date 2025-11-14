@@ -22,9 +22,7 @@ class Class(db.Model):
     capacity = db.Column(db.Integer, nullable=False, default=0)
 
     # one to many between Class and Student
-    students = db.relationship(
-        "Student", back_populates="clazz", cascade="all, delete-orphan", lazy="dynamic"
-    )
+    students = db.relationship("Student", back_populates="clazz")
 
     def to_dict(self):
         d = {
@@ -243,11 +241,7 @@ def delete_student(student_id):
 
 @app.route("/", methods=["GET"])
 def index():
-    return jsonify(
-        {
-            "message": "Student Course Registration REST API",
-        }
-    ), 200
+    return jsonify({"message": "Student Course Registration REST API"}), 200
 
 
 # only do on startup

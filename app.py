@@ -12,10 +12,14 @@ db_path = f"sqlite:///{BASE_DIR / 'app.db'}"
 app.config["SQLALCHEMY_DATABASE_URI"] = db_path
 app.config["SQLALCHEMY_TRACK_MODIFICATIONS"] = False
 
+# can be anything, not good practice to commit to repo, for this it's fine though
+app.config["SECRET_KEY"] = "devtoken"
+
 db = SQLAlchemy(app)
 
 # flask admin
 admin = Admin(app, name="Admin Panel")
+
 
 
 class Class(db.Model):

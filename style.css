@@ -36,6 +36,18 @@ th, td{
     margin: 20px auto;
 }
 
+.top-bar{
+    position: relative;
+    text-align: center;
+    margin-bottom: 15px;
+}
+
+.sign-out{
+    position: absolute;
+    right: 0; /*Maybe add an additional box around the entire body for formatting*/
+    transform: translateY(-50%);
+}
+
 .header-row{
     position: relative;
     text-align: center;

@@ -2,6 +2,8 @@ from flask import Flask, request, jsonify, abort
 from flask_sqlalchemy import SQLAlchemy
 from pathlib import Path
 
+from flask_admin.contrib.sqla import ModelView
+from flask_admin import Admin
 
 # config stuff
 app = Flask(__name__)
@@ -11,6 +13,9 @@ app.config["SQLALCHEMY_DATABASE_URI"] = db_path
 app.config["SQLALCHEMY_TRACK_MODIFICATIONS"] = False
 
 db = SQLAlchemy(app)
+
+# flask admin
+admin = Admin(app, name="Admin Panel")
 
 
 class Class(db.Model):
@@ -54,6 +59,9 @@ class Student(db.Model):
             "class_id": self.class_id,
         }
 
+# for flask admin (has to be after model definitions)
+admin.add_view(ModelView(Class, db.session))
+admin.add_view(ModelView(Student, db.session))
 
 # helper functions
 def get_class_or_404(class_id):

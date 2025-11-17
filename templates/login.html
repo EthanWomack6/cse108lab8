@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>System Login - Course Registration</title>
+    <!-- Link to the shared CSS file via Flask's url_for -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <h1 class="title">System Login</h1>
+    <div class="login-container">
+        <!-- The action is removed because JavaScript will handle the submission -->
+        <form id="loginForm"> 
+            <label for="username">Username:</label>
+            <input type="text" id="username" name="username" required><br><br>
+
+            <label for="password">Password:</label>
+            <input type="password" id="password" name="password" required><br><br>
+
+            <button type="submit">Sign in</button>
+        </form>
+        <p id="message" style="color: red;"></p>
+        <p><small>Test Accounts: admin/password, professor/password, student1/password</small></p>
+    </div>
+    
+    <!-- javascript link -->
+    <script src="{{ url_for('static', filename='js/login.js') }}"></script>
+</body>
+</html>

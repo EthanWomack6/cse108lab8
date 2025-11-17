@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Teacher Dashboard</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+<div class="teacher-container">
+    <div class="top-bar">
+        <h1>Teacher Dashboard</h1>
+        <button class="sign-out" id="logoutBtn">Sign Out</button>
+    </div>
+
+    <h2>My Classes</h2>
+    <p id="message"></p>
+
+    <table id="teacherClassTable">
+        <thead>
+        <tr>
+            <th>Class Name</th>
+            <th>Time</th>
+            <th>Enrollment</th>
+            <th>Action</th>
+        </tr>
+        </thead>
+        <tbody></tbody>
+    </table>
+
+    <hr>
+
+    <h2>Students in this Class</h2>
+    <table id="studentTable">
+        <thead>
+        <tr>
+            <th>Name</th>
+            <th>Grade</th>
+            <th>Update</th>
+        </tr>
+        </thead>
+        <tbody></tbody>
+    </table>
+</div>
+
+<script src="{{ url_for('static', filename='js/teacher_dashboard.js') }}"></script>
+</body>
+</html>

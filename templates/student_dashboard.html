@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Student Dashboard - Course Registration</title>
+    <!-- Link to the shared CSS file -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+ 
+</head>
+<body>
+    <!-- Using .teacher-container for consistent styling across dashboards -->
+    <div class="teacher-container"> 
+        <div class="top-bar">
+            <h1>Student Dashboard</h1>
+            <button class="sign-out" id="logoutBtn">Sign Out</button>
+        </div>
+
+        <h2>Course Catalog and Registration</h2>
+        <p id="message" style="color: red;"></p>
+        
+        <!-- Table for listing all available classes -->
+        <table id="courseTable">
+            <thead>
+                <tr>
+                    <th>Class Name</th>
+                    <th>Teacher</th>
+                    <th>Time</th>
+                    <th>Enrollment (X/Y)</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                <!-- Class data will be inserted here by student_dashboard.js -->
+            </tbody>
+        </table>
+    </div>
+    
+    <script src="{{ url_for('static', filename='js/student_dashboard.js') }}"></script>
+
+</body>
+</html>

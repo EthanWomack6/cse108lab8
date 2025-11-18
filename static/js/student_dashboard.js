@@ -5,6 +5,7 @@
 const BASE_URL = "http://127.0.0.1:5000";
 
 document.addEventListener("DOMContentLoaded", init);
+let currentMode = "your"; 
 
 //initialize everything and fetch the classes, which will update the table
 function init() {
@@ -15,8 +16,24 @@ function init() {
         return;
     }
 
-    document.getElementById("logoutBtn").addEventListener("click", handleLogout);
+    function updateNavHighlight() {
+        document.getElementById("yourCoursesBtn").classList.toggle("active", currentMode === "your");
+        document.getElementById("addCoursesBtn").classList.toggle("active", currentMode === "add");
+    }
 
+    document.getElementById("logoutBtn").addEventListener("click", handleLogout);
+    document.getElementById("yourCoursesBtn").addEventListener("click", () => {
+        currentMode = "your";
+        updateNavHighlight();
+        fetchClasses();
+    });
+
+    document.getElementById("addCoursesBtn").addEventListener("click", () => {
+        currentMode = "add";
+        updateNavHighlight();
+        fetchClasses();
+});
+    updateNavHighlight();
     fetchClasses();
 }
 
@@ -79,20 +96,41 @@ function updateEnrollmentIdsFromServer(classes) {
 }
 
 
-// actually render the classes table
 function renderClasses(classes) {
     const tbody = document.querySelector("#courseTable tbody");
     tbody.innerHTML = "";
 
-    const myEnrollmentIds = getEnrollmentIds();
     const userId = parseInt(localStorage.getItem("currentUserId"));
+
+    const actionHeader = document.querySelector("#courseTable thead tr th:last-child");
+
+    if (currentMode === "your") {
+
+        classes = classes.filter(c =>
+            c.students.some(s => s.user_id === userId)
+        );
+
+        actionHeader.style.display = "none";
+
+        classes.forEach(c => {
+            const row = tbody.insertRow();
+            row.insertCell().textContent = c.name;
+            row.insertCell().textContent = c.teacher;
+            row.insertCell().textContent = c.time;
+            row.insertCell().textContent = `${c.current_students} / ${c.capacity}`;
+
+            const actionCell = row.insertCell();
+            actionCell.style.display = "none";
+        });
+
+        return;
+    }
+
 
     classes.forEach(c => {
         const row = tbody.insertRow();
 
-        // Determine if the student is enrolled in this class using user id  and enrollment id 
         const myEnrollmentRecord = c.students.find(s => s.user_id === userId);
-
         const isEnrolled = Boolean(myEnrollmentRecord);
 
         row.insertCell().textContent = c.name;
@@ -103,19 +141,14 @@ function renderClasses(classes) {
         const actionCell = row.insertCell();
         const button = document.createElement("button");
 
-        // if youre enrolled, show a drop button
         if (isEnrolled) {
-            // DROP button
             button.textContent = "Drop";
             button.className = "drop-btn";
-
             button.onclick = () => dropClass(myEnrollmentRecord.id);
-            // if youre not enrolled, show an enroll button 
+
         } else if (c.current_students < c.capacity) {
-            // ENROLL button
             button.textContent = "Enroll";
             button.className = "enroll-btn";
-
             button.onclick = () => enrollClass(c.id);
 
         } else {
@@ -126,6 +159,7 @@ function renderClasses(classes) {
         actionCell.appendChild(button);
     });
 }
+
 
 
 // actually enroll in the class

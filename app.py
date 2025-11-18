@@ -1,13 +1,21 @@
 from flask import Flask, request, jsonify, abort, render_template, redirect, url_for
 from flask_sqlalchemy import SQLAlchemy
 from pathlib import Path
+from flask_admin.menu import MenuLink
 
 
 from flask_admin.contrib.sqla import ModelView
 from flask_admin import Admin
+from flask_admin import AdminIndexView, expose
+#may do something
+from flask_admin.contrib.sqla import ModelView
+from flask_admin.form import rules
+from flask_login import current_user
 #for logins
 from flask_login import UserMixin, LoginManager, login_user, logout_user, current_user, login_required
 from flask_bcrypt import Bcrypt
+#for passwords
+from wtforms import PasswordField
 
 # config stuff
 app = Flask(__name__)
@@ -38,8 +46,20 @@ def unauthorized():
     return redirect(url_for('login'))
 
 
-# flask admin
-admin = Admin(app, name="Admin Panel")
+
+#admin class 
+class MyAdminIndex(AdminIndexView):
+    @expose('/')
+    def index(self):
+        if not current_user.is_authenticated or current_user.role != 'admin':
+            return redirect(url_for('login'))
+        return super().index()
+
+    def is_accessible(self):
+        return current_user.is_authenticated and current_user.role == 'admin'
+    
+
+
 
 #user database (added and linked to other tables, you use user as a key for students and classes to know who to add where)
 class User(db.Model, UserMixin):
@@ -135,11 +155,52 @@ class Student(db.Model):
             "user_id": self.user_id   
             #added storage for user id 
         }
+    
+
+class UserAdmin(ModelView):
+    column_list = ['id', 'username', 'role']
+    column_exclude_list = ['password_hash']  # Don't show password hash in list view
+    form_excluded_columns = ['password_hash', 'student_enrollment', 'classes_taught']
+    
+    # Add a custom password field
+    form_extra_fields = {
+        'password': PasswordField('Password')
+    }
+    
+    def on_model_change(self, form, model, is_created):
+        # Hash the password before saving
+        if form.password.data:
+            model.password_hash = bcrypt.generate_password_hash(form.password.data).decode('utf-8')
+    
+    def is_accessible(self):
+        return current_user.is_authenticated and current_user.role == 'admin'
+
+class ClassAdmin(ModelView):
+    column_list = ['id', 'name', 'teacher_id', 'time', 'capacity']
+    form_columns = ['name', 'teacher_user', 'time', 'capacity']  # Use relationship name, not teacher_id
+    
+    # This tells Flask-Admin to create a dropdown showing teacher usernames
+    form_ajax_refs = {
+        'teacher_user': {
+            'fields': ['username'],
+            'page_size': 10
+        }
+    }
+    
+    def is_accessible(self):
+        return current_user.is_authenticated and current_user.role == 'admin'
+class StudentAdmin(ModelView):
+    column_list = ['id', 'name', 'grade', 'class_id', 'user_id']
+    
+    def is_accessible(self):
+        return current_user.is_authenticated and current_user.role == 'admin'
 
 # for flask admin (has to be after model definitions)
-admin.add_view(ModelView(User, db.session)) #added user model
-admin.add_view(ModelView(Class, db.session))
-admin.add_view(ModelView(Student, db.session))
+admin = Admin(app, name='Admin Panel', index_view=MyAdminIndex())
+admin.add_view(UserAdmin(User, db.session))
+admin.add_view(ClassAdmin(Class, db.session))
+admin.add_view(StudentAdmin(Student, db.session))
+admin.add_link(MenuLink(name="Log Out", category="", url="/admin/logout"))
 
 # helper functions
 
@@ -176,7 +237,7 @@ def index():
     """Redirects authenticated users to their dashboard template."""
     if current_user.is_authenticated:
         if current_user.role == 'admin':
-            return render_template('admin_dashboard.html')
+            return redirect('/admin')
         elif current_user.role == 'teacher':
             return render_template('teacher_dashboard.html')
         elif current_user.role == 'student':
@@ -229,7 +290,12 @@ def api_logout():
     logout_user()
     return jsonify({"message": "Successfully logged out"})
 
-
+#specifically for admin to log out
+@app.route("/admin/logout")
+@login_required
+def admin_logout():
+    logout_user()
+    return redirect(url_for("login"))
 
 
 

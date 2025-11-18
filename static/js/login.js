@@ -46,6 +46,12 @@ document.addEventListener('DOMContentLoaded', function() {
                 localStorage.setItem('studentName', data.student_name);
             }
 
+            if (data.role === "admin") {
+                window.location.href = "/admin";
+            } else {
+                window.location.href = "/";
+            }
+
             messageElement.textContent = `Login successful! Redirecting...`;
             
             // 3. Redirect to the Flask root route
